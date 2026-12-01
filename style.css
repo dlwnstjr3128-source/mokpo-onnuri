@@ -135,7 +135,7 @@ button{font:inherit;cursor:pointer}
 
 /* ── 7. 오시는 길 ── */
 .s7{position:relative;padding:clamp(120px,13vw,220px) 0 clamp(80px,8vw,140px);overflow:hidden}
-.vbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.28;filter:grayscale(.4)}
+.vbg{position:absolute;inset:0;background-size:cover;background-position:center 80%;opacity:.28;filter:grayscale(.4)}
 .s7 .wrap{position:relative;z-index:1}
 .huge{font-family:var(--en);font-weight:900;font-size:clamp(60px,13vw,260px);line-height:.86;letter-spacing:-.02em;margin:clamp(20px,2vw,36px) 0 clamp(40px,4vw,70px)}
 .huge .ol:last-child{color:#fff;-webkit-text-stroke:0}
