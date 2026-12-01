@@ -15,6 +15,19 @@
   document.title = C.name + " · " + C.tagline;
   $("year").textContent = new Date().getFullYear();
 
+  // ── 올해의 표어 ──
+  const T = C.yearTheme || {};
+  // 휴대폰에서 줄이 바뀔 때 가운데쯤에서 고르게 나뉘도록 두 덩어리로 묶기
+  const half = (t) => {
+    const sp = [...t.matchAll(/ /g)].map((m) => m.index);
+    if (!sp.length) return esc(t);
+    const cut = sp.reduce((a, b) => (Math.abs(b - t.length / 2) < Math.abs(a - t.length / 2) ? b : a));
+    return `<span>${esc(t.slice(0, cut))}</span> <span>${esc(t.slice(cut + 1))}</span>`;
+  };
+  if (T.text) $("theme").innerHTML = `<p class="ty"><b>${esc(T.year || "")}</b> 교회 표어</p>
+    <p class="tt">${half(T.text)}</p>${T.ref ? `<p class="tr">${esc(T.ref)}</p>` : ""}`;
+  else $("theme").style.display = "none";
+
   // ── 첫 화면: 사진 + 큰 글자 한 자씩 ──
   if (C.heroPhoto) $("heroImg").innerHTML = `<img src="${esc(C.heroPhoto)}" alt="" fetchpriority="high">`;
   else { $("heroImg").style.display = "none"; $("home").classList.add("noimg"); }
@@ -67,47 +80,113 @@
     <li class="rv"><span class="no">${pad(i + 1)}</span><span class="nm">${esc(w.name)}</span>
       <span class="tm">${splitTime(w.time)}</span>${w.place ? `<span class="pl">${esc(w.place)}</span>` : ""}</li>`).join("");
 
-  // ── 새가족 · 교제 사진 ──
+  // ── 유튜브 영상 목록 (채널에서 자동으로, 안 되면 videos.json) ──
+  const ytId = (u) => (String(u).match(/(?:v=|youtu\.be\/|embed\/|video:)([\w-]{11})/) || [])[1];
+  const isWorship = (t) => /예배|설교|말씀/.test(t);
+  const groupOf = (t) => /선교|봉사|섬김|구제/.test(t) ? "선교·봉사"
+    : /유치|초등|중고|청년|캠프|성경학교|수련회|다음세대|주일학교/.test(t) ? "다음세대"
+    : /새가족|환영/.test(t) ? "새가족" : "예배·행사";
+  const loadVideos = async () => {
+    if (!C.youtubeChannelId) return [];
+    try {
+      const feed = encodeURIComponent("https://www.youtube.com/feeds/videos.xml?channel_id=" + C.youtubeChannelId);
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + feed, { signal: ctl.signal });
+      const j = await r.json();
+      if (j.status !== "ok" || !j.items || !j.items.length) throw 0;
+      return j.items.map((it) => ({ id: ytId(it.link || it.guid), title: it.title, date: String(it.pubDate || "").slice(0, 10) }))
+        .filter((v) => v.id);
+    } catch {
+      try { return (await (await fetch("videos.json", { cache: "no-cache" })).json()).videos || []; }
+      catch { return []; }
+    }
+  };
+  const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  const embed = (id, auto) => `https://www.youtube.com/embed/${id}?rel=0${auto ? "&autoplay=1" : ""}`;
+
+  // ── 교제 · 교회 이야기 ──
   const F = C.fellowship || {};
   $("famTitle").textContent = F.title || "";
   $("famText").textContent = F.text || "";
-  const photos = (F.photos || []).filter((p) => p && p.photo);
-  $("gallery").innerHTML = photos.length
-    ? photos.map((p, i) => `
-      <button class="gitem rv" data-i="${i}">
-        <span class="gimg"><img src="${esc(p.photo)}" alt="${esc(p.caption || "교제 사진")}" loading="lazy"></span>
-        ${p.caption || p.date ? `<span class="gcap"><b>${esc(p.caption || "")}</b><small>${esc(p.date || "")}</small></span>` : ""}
-      </button>`).join("")
-    : [1, 2, 3].map(() => `<div class="gitem empty rv"><span class="gimg"><span>사진 준비 중</span></span></div>`).join("");
-  const lb = $("lb");
-  const closeLb = () => { lb.classList.remove("on"); document.body.style.overflow = ""; };
-  $("gallery").querySelectorAll("button.gitem").forEach((b) => (b.onclick = () => {
-    const p = photos[b.dataset.i];
-    lb.querySelector("img").src = p.photo;
+  const N = F.newcomer;
+  if (N && N.title) $("newcomer").innerHTML = `
+    <div class="nc-t"><span class="nc-k">NEW FAMILY</span><h3>${esc(N.title)}</h3><p>${esc(N.text || "")}</p></div>
+    <div class="nc-b">${C.phone ? `<a class="btn" href="tel:${esc(C.phone)}">☎ ${esc(C.phone)}</a>` : ""}
+      <a class="btn line" href="#worship">예배 시간 보기</a></div>`;
+  else $("newcomer").style.display = "none";
+
+  const groups = F.groups || [];
+  let items = (F.photos || []).filter((p) => p && p.photo).map((p) => ({ ...p, kind: "photo" }));
+  let curGroup = "전체";
+  const renderTabs = () => {
+    $("famTabs").innerHTML = ["전체", ...groups].map((g) =>
+      `<button role="tab" class="${g === curGroup ? "on" : ""}" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+    $("famTabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { curGroup = b.dataset.g; renderTabs(); renderGallery(); }));
+  };
+  const renderGallery = () => {
+    const shown = items.filter((p) => curGroup === "전체" || p.group === curGroup);
+    const empties = Math.max(0, 3 - shown.length);
+    $("gallery").innerHTML = shown.map((p, i) => `
+      <button class="gitem fade" data-i="${items.indexOf(p)}">
+        <span class="gimg${p.kind === "video" ? " vid" : ""}"><img src="${esc(p.photo)}" alt="${esc(p.caption || "교회 사진")}" loading="lazy">
+          ${p.group ? `<em class="gtag">${esc(p.group)}</em>` : ""}</span>
+        <span class="gcap"><b>${esc(p.caption || "")}</b><small>${esc(p.date || "")}</small></span>
+      </button>`).join("") +
+      Array.from({ length: empties }, () => `<div class="gitem empty fade"><span class="gimg"><span>${esc(curGroup === "전체" ? "" : curGroup + " ")}사진 준비 중</span></span></div>`).join("");
+    $("gallery").querySelectorAll("button.gitem").forEach((b) => (b.onclick = () => openLb(items[b.dataset.i])));
+  };
+  renderTabs(); renderGallery();
+
+  const lb = $("lb"), lbImg = lb.querySelector("img"), lbV = lb.querySelector(".lbv");
+  const openLb = (p) => {
+    if (p.kind === "video") { lbImg.style.display = "none"; lbV.innerHTML = `<div class="frame"><iframe src="${embed(p.vid, 1)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`; }
+    else { lbV.innerHTML = ""; lbImg.style.display = ""; lbImg.src = p.photo; }
     lb.querySelector("figcaption").textContent = [p.caption, p.date].filter(Boolean).join(" · ");
     lb.classList.add("on"); document.body.style.overflow = "hidden";
-  }));
-  lb.onclick = (e) => { if (e.target.tagName !== "IMG") closeLb(); };
+  };
+  const closeLb = () => { lb.classList.remove("on"); lbV.innerHTML = ""; document.body.style.overflow = ""; };
+  lb.onclick = (e) => { if (e.target.tagName !== "IMG" && e.target.tagName !== "IFRAME") closeLb(); };
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
 
   // ── 설교 ──
-  if (C.youtubeChannelId) {
-    const list = "UU" + C.youtubeChannelId.replace(/^UC/, "");
-    $("latest").innerHTML = `<p class="lt">최근 영상 <small>채널에 새 영상이 올라오면 저절로 바뀝니다</small></p>
-      <div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${esc(list)}"
-        title="${esc(C.name)} 최근 설교 영상" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
-  } else $("latest").style.display = "none";
+  const playMain = (v, auto) => {
+    $("latest").innerHTML = `<p class="lt">${esc(v.title)} <small>${esc(v.date || "")}</small></p>
+      <div class="frame"><iframe src="${embed(v.id, auto)}" title="${esc(v.title)}"
+        allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+  };
+  $("latest").innerHTML = `<p class="lt">최근 예배 영상을 불러오는 중…</p><div class="frame"></div>`;
+  loadVideos().then((all) => {
+    const vids = all.map((v) => ({ ...v, title: String(v.title || "").normalize("NFC") }));
+    const worship = vids.filter((v) => isWorship(v.title));
+    const events = vids.filter((v) => !isWorship(v.title));
+    // 설교: 가장 최근 예배 영상 + 지난 예배
+    if (worship.length) {
+      playMain(worship[0], false);
+      const rest = worship.slice(0, 7);
+      $("past").innerHTML = `<p class="lt">지난 예배 <small>누르면 위 화면에서 재생됩니다</small></p><div class="plist">` +
+        rest.map((v, i) => `<button class="pv${i === 0 ? " on" : ""}" data-i="${i}"><span class="pimg"><img src="${thumb(v.id)}" alt="" loading="lazy"></span>
+          <b>${esc(v.title)}</b><small>${esc(v.date)}</small></button>`).join("") + `</div>`;
+      $("past").querySelectorAll(".pv").forEach((b) => (b.onclick = () => {
+        $("past").querySelectorAll(".pv").forEach((x) => x.classList.toggle("on", x === b));
+        playMain(rest[b.dataset.i], true);
+        $("latest").scrollIntoView({ behavior: "smooth", block: "center" });
+      }));
+    } else $("latest").innerHTML = `<p class="lt">아래 단추를 눌러 유튜브 채널에서 영상을 보실 수 있습니다.</p>`;
+    // 교제: 행사 영상도 함께
+    items = items.concat(events.map((v) => ({ kind: "video", vid: v.id, photo: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, caption: v.title, date: v.date, group: groupOf(v.title) })));
+    renderGallery();
+  });
   if (C.sermons.length) {
     $("sermonList").innerHTML = C.sermons.map((s) => `
       <div class="video rv">
-        <div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(s.youtube)}"
+        <div class="frame"><iframe src="${embed(esc(s.youtube))}"
           title="${esc(s.title)}" loading="lazy" allowfullscreen></iframe></div>
         <h3>${esc(s.title)}</h3>
         <p>${esc(s.date)} · ${esc(s.text)}</p>
       </div>`).join("");
   } else $("sermonList").style.display = "none";
   $("channel").innerHTML = C.youtubeChannel
-    ? `<a class="btn yt" href="${esc(C.youtubeChannel)}" target="_blank" rel="noopener">▶ 유튜브 채널에서 설교 보기</a>` : "";
+    ? `<a class="btn yt" href="${esc(C.youtubeChannel)}" target="_blank" rel="noopener">▶ 유튜브 채널에서 더 보기</a>` : "";
 
   // ── 소식 ──
   if (C.news.length) {

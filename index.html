@@ -25,7 +25,7 @@
     <a href="#about">교회 소개</a>
     <a href="#ministry">사역</a>
     <a href="#worship">예배 안내</a>
-    <a href="#family">새가족</a>
+    <a href="#family">교제</a>
     <a href="#sermon">설교</a>
     <a href="#news">교회 소식</a>
     <a href="#visit">오시는 길</a>
@@ -37,7 +37,7 @@
   <a href="#about">교회 소개</a>
   <a href="#ministry">사역</a>
   <a href="#worship">예배 안내</a>
-  <a href="#family">새가족</a>
+  <a href="#family">교제</a>
   <a href="#sermon">설교</a>
   <a href="#news">교회 소식</a>
   <a href="#visit">오시는 길</a>
@@ -47,6 +47,7 @@
 <section id="home" class="s1">
   <div class="img" id="heroImg"></div>
   <div class="copy">
+    <div class="theme" id="theme"></div>
     <span class="chip" data-k="denomination"></span>
     <p class="tx01" data-k="tagline"></p>
     <h1 class="tx02" data-k="bigWord"></h1>
@@ -100,16 +101,18 @@
   </div>
 </section>
 
-<!-- 5-1. 새가족 · 교제 사진 -->
+<!-- 5-1. 교제 · 교회 이야기 -->
 <section id="family" class="s8">
   <div class="wrap">
-    <p class="pill rv"><span>NEW FAMILY</span>새가족 · 교제</p>
+    <p class="pill rv"><span>FELLOWSHIP</span>교제 · 교회 이야기</p>
     <h2 class="big rv"><p id="famTitle"></p><p>우리는 <span class="en">FAMILY</span></p></h2>
     <p class="sub rv" id="famText"></p>
+    <div class="newcomer rv" id="newcomer"></div>
+    <div class="tabs rv" id="famTabs" role="tablist"></div>
     <div class="gallery" id="gallery"></div>
   </div>
 </section>
-<div class="lb" id="lb" aria-hidden="true"><button class="lb-x" aria-label="닫기">×</button><figure><img alt=""><figcaption></figcaption></figure></div>
+<div class="lb" id="lb" aria-hidden="true"><button class="lb-x" aria-label="닫기">×</button><figure><img alt=""><div class="lbv"></div><figcaption></figcaption></figure></div>
 
 <!-- 6. 설교 -->
 <section id="sermon" class="s6 dark">
@@ -118,6 +121,7 @@
     <h2 class="big rv"><p>들음에서 나는 <span class="en">FAITH</span></p></h2>
     <p class="sub rv">믿음은 들음에서 나며 들음은 그리스도의 말씀으로 말미암았느니라 (로마서 10:17)</p>
     <div class="latest rv" id="latest"></div>
+    <div class="past" id="past"></div>
     <div class="videos" id="sermonList"></div>
     <div class="btns rv" id="channel"></div>
   </div>

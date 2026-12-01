@@ -15,6 +15,8 @@ const CHURCH = {
   verse: "너희는 세상의 소금이니… 너희는 세상의 빛이라 (마태복음 5:13-14)",
   denomination: "대한예수교장로회(개혁)",
   bigWord: "ONNURI",          // 첫 화면 맨 아래 크게 보이는 영어 글자
+  // 올해의 표어 — 첫 화면 위쪽에 크게 나옵니다. 해가 바뀌면 year·text·ref 만 고치세요.
+  yearTheme: { year: "2027", text: "주 뜻대로 합력하여 선을 이루라", ref: "로마서 8:28" },
   heroPhoto: "",              // 첫 화면 오른쪽 위 작은 사진 (비워 두면 사진 없이 글자만 나옵니다)
 
   // ── 담임목사 인사말 ─────────────────────────
@@ -52,7 +54,7 @@ const CHURCH = {
     { en: "SENSE",    title: "오감성경",    text: "보고·듣고·만지며 성경을 온몸으로 배우는 성경공부입니다.",
       photo: "https://images.unsplash.com/photo-1445445290350-18a3b86e0b5a?w=1600&q=80" },
     { en: "SERVE",    title: "이웃 섬김",   text: "목포 지역 이웃을 돌보며 소금과 빛으로 살아갑니다.",
-      photo: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=1600&q=80" }
+      photo: "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=1600&q=80" }
   ],
 
   // ── 설교 영상 (유튜브) ──────────────────────
@@ -63,14 +65,20 @@ const CHURCH = {
   youtubeChannel: "https://www.youtube.com/@%EB%AA%A9%ED%8F%AC%EC%98%A8%EB%88%84%EB%A6%AC%EA%B5%90%ED%9A%8C_Official",     // 유튜브 채널 주소 (있으면)
   youtubeChannelId: "UCtGqP6AWgSFB1zFB_DOxKag",   // 채널 번호 — 채널에 새 영상을 올리면 홈페이지에 저절로 나옵니다 (고치지 마세요)
 
-  // ── 새가족 · 교제 사진 ──────────────────────
+  // ── 교제 · 교회 이야기 (새가족 · 행사 · 선교 · 다음세대 사진) ──────
   // 1) 깃허브 images 폴더에 사진을 올립니다 (Add file → Upload files)
-  // 2) 아래에 한 줄씩 적습니다. 맨 위에 적은 사진이 가장 먼저 나옵니다.
-  //    예) { photo: "images/newfamily-1.jpg", caption: "새가족 환영회", date: "2026-12-06" },
-  // 사진이 하나도 없으면 "사진 준비 중" 칸이 보입니다.
+  // 2) photos 안에 한 줄씩 적습니다. 맨 위에 적은 사진이 가장 먼저 나옵니다.
+  //    group 에는 아래 groups 중 하나를 그대로 적으세요.
+  //    예) { photo: "images/2026-newfamily.jpg", group: "새가족", caption: "새가족 환영회", date: "2026-12-06" },
+  // ※ 유튜브 채널의 행사 영상(선교·캠프·성경학교 등)은 저절로 함께 나옵니다.
   fellowship: {
-    title: "새가족을 환영합니다",
-    text: "처음 오신 분도 한 가족입니다. 함께 예배하고, 밥을 나누고, 삶을 나누는 목포온누리교회의 모습입니다.",
+    title: "함께 걷는 교회 이야기",
+    text: "예배하고, 밥을 나누고, 함께 섬기며 한 가족이 되어 갑니다. 목포온누리교회의 다양한 모습입니다.",
+    groups: ["새가족", "예배·행사", "선교·봉사", "다음세대", "소그룹·식탁교제"],
+    newcomer: {
+      title: "처음 오셨나요? 환영합니다",
+      text: "처음 오신 분도 우리의 소중한 한 가족입니다. 지금 모습 그대로 편안하게 예배에 오세요. 궁금하신 점은 언제든 전화로 물어 주세요."
+    },
     photos: [
     ]
   },
