@@ -13,12 +13,12 @@ const CHURCH = {
   nameEn: "Mokpo Onnuri Church",
   tagline: "세상에서 소금과 빛의 사명을 감당하는 건강한 교회",
   verse: "너희는 세상의 소금이니… 너희는 세상의 빛이라 (마태복음 5:13-14)",
-  denomination: "장로교",
+  denomination: "대한예수교장로회(개혁)",
 
   // ── 담임목사 인사말 ─────────────────────────
   pastor: {
     name: "이준석 목사",
-    photo: "",            // 사진을 images 폴더에 올리고 "images/pastor.jpg" 처럼 적으세요
+    photo: "images/pastor.jpg",   // 사진을 images 폴더에 올리고 "images/pastor.jpg" 처럼 적으세요
     greeting: [
       "목포온누리교회 홈페이지에 오신 것을 환영합니다.",
       "우리 교회는 말씀 위에 서서, 세상 속에서 소금과 빛으로 살아가기를 꿈꾸는 공동체입니다.",
@@ -26,13 +26,14 @@ const CHURCH = {
     ]
   },
 
-  // ── 예배 안내 (시간을 꼭 채워 주세요) ─────────
+  // ── 예배 안내 ───────────────────────────────
   worship: [
-    { name: "주일 낮예배",   time: "", place: "본당" },
-    { name: "주일 오후예배", time: "", place: "본당" },
-    { name: "수요예배",      time: "", place: "본당" },
-    { name: "금요기도회",    time: "", place: "본당" },
-    { name: "새벽기도회",    time: "", place: "본당" }
+    { name: "주일 따스한 예배",   time: "오전 11:00", place: "본당" },
+    { name: "주일 누리는 예배",   time: "오후 1:30",  place: "본당" },
+    { name: "수요찬양기도회",     time: "오후 7:00",  place: "본당" },
+    { name: "새벽기도회 (월~금)", time: "오전 5:00",  place: "본당" },
+    { name: "중고청년부 예배",    time: "오전 11:00", place: "본당" },
+    { name: "유치유초등부 예배",  time: "오전 9:30",  place: "교육관" }
   ],
 
   // ── 사역 소개 ───────────────────────────────
@@ -48,7 +49,7 @@ const CHURCH = {
   sermons: [
     // { title: "설교 제목", date: "2026-12-06", text: "마태복음 5:13-16", youtube: "영상번호" },
   ],
-  youtubeChannel: "",     // 유튜브 채널 주소 (있으면)
+  youtubeChannel: "https://www.youtube.com/@%EB%AA%A9%ED%8F%AC%EC%98%A8%EB%88%84%EB%A6%AC%EA%B5%90%ED%9A%8C_Official",     // 유튜브 채널 주소 (있으면)
 
   // ── 교회 소식 (맨 위가 최신) ─────────────────
   news: [
@@ -57,8 +58,8 @@ const CHURCH = {
 
   // ── 연락처 · 오시는 길 ──────────────────────
   address: "전라남도 목포시 원산로59번길 30",
-  phone: "",              // 예) "061-000-0000"
-  email: "",
+  phone: "061-276-0691",
+  email: "dlwnstjr3128@hanmail.net",
   kakao: "",              // 카카오톡 채널 주소 (있으면)
-  parking: ""             // 주차 안내 (있으면)
+  parking: "교회 주변 및 뒷편 주차장"
 };
