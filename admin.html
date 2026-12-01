@@ -54,6 +54,7 @@
   .login ol{padding-left:20px;margin:12px 0;font-size:15px}
   .login ol li{margin-bottom:6px}
   .login code{background:#eef1f4;padding:1px 6px;border-radius:4px;font-size:14px}
+  .pin{font-size:24px!important;letter-spacing:8px;text-align:center;max-width:240px}
   .err{color:var(--bad);font-weight:700;margin-top:10px}
   .okmsg{color:var(--ok);font-weight:700}
   .hide{display:none!important}
@@ -65,7 +66,29 @@
 <body>
 <div class="top"><h1>목포온누리교회 · 홈페이지 관리</h1>
   <a href="./" target="_blank">홈페이지 보기 ↗</a>
-  <a href="#" id="logout" class="hide">로그아웃</a></div>
+  <a href="#" id="lockBtn" class="hide">잠그기</a>
+  <a href="#" id="logout" class="hide">이 기기에서 열쇠 지우기</a></div>
+
+<!-- 평소: 숫자 비밀번호로 들어가기 -->
+<div class="card login hide" id="pinBox">
+  <h2>비밀번호를 넣어 주세요</h2>
+  <p>이 기기에 저장해 둔 열쇠를 숫자 비밀번호로 엽니다.</p>
+  <label class="f"><span>숫자 비밀번호</span><input type="password" id="pinIn" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></label>
+  <p style="margin-top:12px"><button class="btn pri" id="pinBtn">들어가기</button></p>
+  <p class="err" id="pinErr"></p>
+  <p style="margin-top:16px;font-size:14px"><a href="#" id="forgotPin">비밀번호를 잊으셨나요? (열쇠를 다시 넣고 새 비밀번호를 정합니다)</a></p>
+</div>
+
+<!-- 열쇠를 넣은 뒤 한 번: 숫자 비밀번호 정하기 -->
+<div class="card login hide" id="setPinBox">
+  <h2>숫자 비밀번호를 정해 주세요</h2>
+  <p>다음부터는 긴 열쇠 대신 이 <b>숫자 비밀번호</b>만 넣으면 들어옵니다. 숫자 <b>4~8자리</b>로 정해 주세요.</p>
+  <label class="f"><span>숫자 비밀번호</span><input type="password" id="newPin1" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></label>
+  <label class="f"><span>한 번 더</span><input type="password" id="newPin2" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></label>
+  <p style="margin-top:12px"><button class="btn pri" id="setPinBtn">비밀번호 정하기</button></p>
+  <p class="err" id="setPinErr"></p>
+  <p style="margin-top:10px;font-size:14px;color:var(--muted)">비밀번호는 기기마다 따로 정합니다. 5번 틀리면 안전을 위해 저장된 열쇠가 지워집니다.</p>
+</div>
 
 <!-- 처음 한 번: 열쇠(토큰) 넣기 -->
 <div class="card login hide" id="loginBox">
@@ -97,7 +120,8 @@
   const OWNER = "dlwnstjr3128-source", REPO = "mokpo-onnuri", BRANCH = "main", FILE = "content.js";
   const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
   const $ = (id) => document.getElementById(id);
-  let token = localStorage.getItem("mokpo-admin-token") || "";
+  const LOCK = "mokpo-admin-lock", TRIES = "mokpo-admin-tries", OLD = "mokpo-admin-token";
+  let token = sessionStorage.getItem(OLD) || "";
   let C = null;            // 홈페이지 내용
   let headSha = null;      // 불러올 때의 최신 저장 번호
   const pending = {};      // 새로 올릴 사진: 경로 → base64
@@ -119,14 +143,61 @@
   const b64ToText = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
   const textToB64 = (t) => { const u = new TextEncoder().encode(t); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 
-  // ── 들어가기 ──
-  const showLogin = (msg) => {
-    $("loginBox").classList.remove("hide"); $("editor").classList.add("hide"); $("saveBar").classList.add("hide");
-    $("logout").classList.add("hide"); $("loginErr").textContent = msg || "";
+  // ── 숫자 비밀번호로 열쇠 잠그기 (이 기기 안에서만) ──
+  const u8ToB64 = (u) => btoa(String.fromCharCode(...u));
+  const b64ToU8 = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+  const pinKey = async (pin, salt) => crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" },
+    await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]),
+    { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  const lockToken = async (pin) => {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await pinKey(pin, salt), new TextEncoder().encode(token)));
+    localStorage.setItem(LOCK, JSON.stringify({ salt: u8ToB64(salt), iv: u8ToB64(iv), data: u8ToB64(data) }));
+    localStorage.removeItem(OLD); localStorage.removeItem(TRIES);
   };
+  const unlockToken = async (pin) => {
+    const L = JSON.parse(localStorage.getItem(LOCK));
+    const out = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToU8(L.iv) }, await pinKey(pin, b64ToU8(L.salt)), b64ToU8(L.data));
+    return new TextDecoder().decode(out);
+  };
+  const okPin = (p) => /^[0-9]{4,8}$/.test(p);
+
+  // ── 들어가기 ──
+  const boxes = ["loginBox", "pinBox", "setPinBox", "editor", "saveBar", "logout", "lockBtn"];
+  const show = (...ids) => boxes.forEach((b) => $(b).classList.toggle("hide", !ids.includes(b)));
+  const showLogin = (msg) => { show("loginBox"); $("loginErr").textContent = msg || ""; };
+  const showPin = (msg) => { show("pinBox"); $("pinErr").textContent = msg || ""; $("pinIn").value = ""; $("pinIn").focus(); };
+  const showEditor = () => show("editor", "saveBar", "logout", "lockBtn");
+  const clearKey = () => { [LOCK, TRIES, OLD].forEach((k) => localStorage.removeItem(k)); sessionStorage.removeItem(OLD); token = ""; };
+
   $("loginBtn").onclick = () => { token = $("tokenIn").value.trim(); if (!token) return; start(); };
-  $("logout").onclick = (e) => { e.preventDefault(); if (dirty && !confirm("저장하지 않은 내용이 사라집니다. 나갈까요?")) return;
-    localStorage.removeItem("mokpo-admin-token"); token = ""; location.reload(); };
+  $("pinBtn").onclick = async () => {
+    const pin = $("pinIn").value.trim();
+    if (!okPin(pin)) return showPin("숫자 4~8자리를 넣어 주세요.");
+    $("pinBtn").disabled = true;
+    try { token = await unlockToken(pin); localStorage.removeItem(TRIES); start(); }
+    catch (e) {
+      const n = +(localStorage.getItem(TRIES) || 0) + 1;
+      if (n >= 5) { clearKey(); showLogin("비밀번호를 5번 틀려서 안전을 위해 저장된 열쇠를 지웠습니다. 열쇠를 다시 넣고 새 비밀번호를 정해 주세요."); }
+      else { localStorage.setItem(TRIES, n); showPin(`비밀번호가 맞지 않습니다. (${n}/5번 틀림)`); }
+    } finally { $("pinBtn").disabled = false; }
+  };
+  $("pinIn").onkeydown = (e) => { if (e.key === "Enter") $("pinBtn").click(); };
+  $("forgotPin").onclick = (e) => { e.preventDefault();
+    if (!confirm("저장된 열쇠를 지우고, 열쇠를 다시 넣는 화면으로 갑니다. 괜찮을까요?")) return; clearKey(); showLogin(); };
+  $("setPinBtn").onclick = async () => {
+    const a = $("newPin1").value.trim(), b = $("newPin2").value.trim();
+    if (!okPin(a)) return ($("setPinErr").textContent = "숫자 4~8자리로 정해 주세요.");
+    if (a !== b) return ($("setPinErr").textContent = "두 칸의 숫자가 서로 다릅니다.");
+    await lockToken(a); showEditor();
+  };
+  $("newPin2").onkeydown = (e) => { if (e.key === "Enter") $("setPinBtn").click(); };
+  $("lockBtn").onclick = (e) => { e.preventDefault(); if (dirty && !confirm("저장하지 않은 내용이 사라집니다. 잠글까요?")) return;
+    sessionStorage.removeItem(OLD); token = ""; dirty = false; location.reload(); };
+  $("logout").onclick = (e) => { e.preventDefault();
+    if (!confirm("이 기기에 저장된 열쇠를 지웁니다. 다음에는 깃허브 열쇠를 다시 넣어야 합니다. 지울까요?")) return;
+    dirty = false; clearKey(); location.reload(); };
 
   async function start() {
     if (!token) return showLogin();
@@ -135,9 +206,13 @@
       const repo = await gh("");
       if (!repo.permissions || !repo.permissions.push) throw Object.assign(new Error("이 열쇠로는 고칠 수 없습니다. Contents 권한을 'Read and write'로 만들었는지 확인해 주세요."), { status: 403 });
       await load();
-      localStorage.setItem("mokpo-admin-token", token);
-      $("loginBox").classList.add("hide"); $("editor").classList.remove("hide"); $("saveBar").classList.remove("hide"); $("logout").classList.remove("hide");
+      sessionStorage.setItem(OLD, token);
+      if (localStorage.getItem(LOCK)) showEditor();
+      else { show("setPinBox"); $("newPin1").focus(); }
     } catch (e) {
+      sessionStorage.removeItem(OLD);
+      if (e.status !== 401 && localStorage.getItem(LOCK)) return showPin("들어가지 못했습니다: " + e.message);
+      if (e.status === 401) localStorage.removeItem(LOCK);
       showLogin(e.status === 401 ? "열쇠가 맞지 않거나 사용 기간이 끝났습니다. 새로 만들어 넣어 주세요."
         : e.status === 404 ? "열쇠에 mokpo-onnuri 저장소가 선택되어 있지 않습니다." : "들어가지 못했습니다: " + e.message);
     } finally { $("loginBtn").disabled = false; }
@@ -364,12 +439,15 @@
       $("saveMsg").innerHTML = '<span class="okmsg">✔ 저장했습니다.</span> 1~2분 뒤 홈페이지에 나옵니다. (안 바뀌어 보이면 새로고침)';
       render();
     } catch (e) {
-      alert("저장하지 못했습니다.\n" + (e.status === 401 ? "열쇠 사용 기간이 끝났습니다. 로그아웃 후 새 열쇠를 넣어 주세요." : e.message));
+      alert("저장하지 못했습니다.\n" + (e.status === 401 ? "열쇠 사용 기간이 끝났습니다. 위쪽 「이 기기에서 열쇠 지우기」를 누르고 새 열쇠를 넣어 주세요." : e.message));
       setDirty(true);
     } finally { btn.textContent = "홈페이지에 저장"; btn.disabled = !dirty; }
   };
 
-  start();
+  // 처음 열 때: 이 창에서 이미 열었으면 바로 · 비밀번호가 있으면 비밀번호 · 예전 방식 열쇠면 그대로 들어가서 비밀번호 정하기
+  if (token) start();
+  else if (localStorage.getItem(LOCK)) showPin();
+  else { token = localStorage.getItem(OLD) || ""; start(); }
 })();
 </script>
 </body>
