@@ -66,9 +66,10 @@
   // ── 담임목사 ──
   $("greeting").innerHTML = (C.pastor.greeting || []).map((p) => `<p>${esc(p)}</p>`).join("");
   $("pastorName2").textContent = C.pastor.name;
+  $("pastorName1").textContent = C.pastor.name;
   $("pastorPhoto").innerHTML = C.pastor.photo
     ? `<img src="${esc(C.pastor.photo)}" alt="${esc(C.pastor.name)}">` : "";
-  if (!C.pastor.photo) $("pastorPhoto").style.display = "none";
+  if (!C.pastor.photo) $("pastorSide").style.display = "none";
 
   // ── 예배 ──
   const splitTime = (t) => {

@@ -20,6 +20,9 @@ button{font:inherit;cursor:pointer}
 .hd.solid.inv{background:rgba(0,0,0,.55)}
 .logo{font-weight:800;font-size:20px;letter-spacing:-.04em;display:flex;align-items:baseline;gap:8px;margin-right:auto}
 .logo small{font-family:var(--en);font-weight:700;font-size:11px;letter-spacing:.02em;opacity:.55}
+.logo .den{font-family:var(--ko);font-size:13px;font-weight:600;letter-spacing:-.02em;opacity:.7}
+@media (max-width:1180px){.logo small:not(.den){display:none}}
+@media (max-width:640px){.logo{flex-direction:column;align-items:flex-start;gap:0;line-height:1.25}.logo .den{font-size:11px}.logo b{font-size:18px}}
 .gnb{display:flex;gap:clamp(14px,1.8vw,30px);font-size:15px;font-weight:600}
 .gnb a{opacity:.8;transition:opacity .2s}
 .gnb a:hover{opacity:1}
@@ -118,13 +121,16 @@ button{font:inherit;cursor:pointer}
 
 /* ── 4. 담임목사 ── */
 .s4{padding:clamp(110px,12vw,200px) 0}
-.leader{display:grid;grid-template-columns:minmax(220px,5fr) 7fr;gap:clamp(30px,5vw,90px);align-items:start}
-.lphoto{aspect-ratio:4/5;overflow:hidden;background:#e9ecf0;border-radius:4px}
-.lphoto img{width:100%;height:100%;object-fit:cover;object-position:center top;filter:grayscale(.15)}
-.lname{display:flex;flex-direction:column;margin-bottom:clamp(20px,2.4vw,40px)}
-.lname b{font-size:clamp(40px,5vw,90px);font-weight:800;letter-spacing:-.05em;line-height:1.05}
-.lname small{font-family:var(--en);font-weight:800;font-size:clamp(14px,1.3vw,20px);color:var(--muted);letter-spacing:.04em;margin-top:6px}
-.greet p{font-size:clamp(16px,1.3vw,20px);color:var(--ink2);margin-bottom:14px;line-height:1.85}
+.leader{display:grid;grid-template-columns:clamp(220px,22vw,300px) minmax(0,760px);gap:clamp(36px,6vw,100px);align-items:start;justify-content:start}
+.lside{position:sticky;top:calc(var(--hd) + 30px)}
+.lphoto{aspect-ratio:4/5;overflow:hidden;background:#e9ecf0;border-radius:6px;box-shadow:0 18px 40px -22px rgba(0,0,0,.35)}
+.lphoto img{width:100%;height:100%;object-fit:cover;object-position:center 20%;filter:grayscale(.1)}
+.lcap{margin-top:16px;padding-top:14px;border-top:1.5px solid var(--ink);display:flex;flex-direction:column;line-height:1.5}
+.lcap small{font-size:13px;color:var(--muted);font-weight:600}
+.lcap b{font-size:18px;font-weight:800;letter-spacing:-.03em}
+.lname{display:flex;flex-direction:column;margin-bottom:clamp(18px,2vw,32px)}
+.lname b{font-size:clamp(38px,4vw,64px);font-weight:800;letter-spacing:-.05em;line-height:1.05}
+.greet p{font-size:clamp(16px,1.2vw,18.5px);color:var(--ink2);margin-bottom:14px;line-height:1.85}
 .sign{margin-top:clamp(20px,2vw,32px);color:var(--muted)}
 .sign b{color:var(--ink);font-size:1.15em;margin-left:4px}
 
@@ -240,8 +246,13 @@ button.gitem:hover .gimg img{transform:scale(1.05)}
 @media (max-width:960px){
   .gnb,.cta{display:none}
   .burger{display:block}
-  .leader{grid-template-columns:1fr}
-  .lphoto{max-width:360px}
+  .leader{grid-template-columns:150px 1fr;gap:20px 26px}
+  .lside{position:static;grid-row:1}
+  .lcap{display:none}
+  .ltext{display:contents}
+  .lname{grid-column:2;grid-row:1;align-self:end;margin:0}
+  .greet,.sign{grid-column:1 / -1}
+  .greet{margin-top:10px}
 }
 @media (max-width:640px){
   .fab{display:flex}
@@ -265,3 +276,4 @@ button.gitem:hover .gimg img{transform:scale(1.05)}
   .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
   .tabs button{flex:none}
 }
+.ft .adm{color:inherit;text-decoration:underline;text-underline-offset:3px}

@@ -15,13 +15,13 @@
 <!-- 글꼴: Pretendard(깃허브 orioncactus/pretendard) + Archivo(영어 큰 글자) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap">
-<link rel="stylesheet" href="style.css?v=20261202">
+<link rel="stylesheet" href="style.css?v=20261202b">
 </head>
 <body>
 
 <!-- 위쪽 머리줄 -->
 <header class="hd" id="hd">
-  <a class="logo" href="#home"><b data-k="name"></b><small data-k="nameEn"></small></a>
+  <a class="logo" href="#home"><small class="den" data-k="denomination"></small><b data-k="name"></b><small data-k="nameEn"></small></a>
   <nav class="gnb">
     <a href="#about">교회 소개</a>
     <a href="#ministry">사역</a>
@@ -49,7 +49,6 @@
   <div class="img" id="heroImg"></div>
   <div class="copy">
     <div class="theme" id="theme"></div>
-    <span class="chip" data-k="denomination"></span>
     <p class="tx01" data-k="tagline"></p>
     <h1 class="tx02" data-k="bigWord"></h1>
   </div>
@@ -83,7 +82,10 @@
   <div class="wrap">
     <p class="pill rv"><span>PASTOR</span>담임목사 인사</p>
     <div class="leader">
-      <div class="lphoto rv" id="pastorPhoto"></div>
+      <div class="lside rv" id="pastorSide">
+        <div class="lphoto" id="pastorPhoto"></div>
+        <p class="lcap"><small data-k="name"></small><b>담임목사 <span id="pastorName1"></span></b></p>
+      </div>
       <div class="ltext">
         <h2 class="lname rv"><b>샬롬!</b></h2>
         <div class="greet rv" id="greeting"></div>
@@ -159,14 +161,14 @@
   <div class="wrap">
     <p class="fname"><b data-k="name"></b></p>
     <p><span data-k="denomination"></span> · <span data-k="address"></span></p>
-    <p class="small">© <span id="year"></span> <span data-k="name"></span>. All rights reserved.</p>
+    <p class="small"><a href="admin.html" class="adm">관리자</a> · © <span id="year"></span> <span data-k="name"></span>. All rights reserved.</p>
   </div>
 </footer>
 
 <a class="fab" id="fab" aria-label="전화 걸기">☎</a>
 <div class="toast" id="toast"></div>
 
-<script src="content.js?v=20261202"></script>
-<script src="app.js?v=20261202"></script>
+<script src="content.js?v=20261202b"></script>
+<script src="app.js?v=20261202b"></script>
 </body>
 </html>
