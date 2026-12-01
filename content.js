@@ -15,7 +15,7 @@ const CHURCH = {
   verse: "너희는 세상의 소금이니… 너희는 세상의 빛이라 (마태복음 5:13-14)",
   denomination: "대한예수교장로회(개혁)",
   bigWord: "ONNURI",          // 첫 화면 맨 아래 크게 보이는 영어 글자
-  heroPhoto: "images/church-hero.jpg",   // 첫 화면 사진 (교회 전경)
+  heroPhoto: "",              // 첫 화면 오른쪽 위 작은 사진 (비워 두면 사진 없이 글자만 나옵니다)
 
   // ── 담임목사 인사말 ─────────────────────────
   pastor: {
@@ -61,6 +61,19 @@ const CHURCH = {
     // { title: "설교 제목", date: "2026-12-06", text: "마태복음 5:13-16", youtube: "영상번호" },
   ],
   youtubeChannel: "https://www.youtube.com/@%EB%AA%A9%ED%8F%AC%EC%98%A8%EB%88%84%EB%A6%AC%EA%B5%90%ED%9A%8C_Official",     // 유튜브 채널 주소 (있으면)
+  youtubeChannelId: "UCtGqP6AWgSFB1zFB_DOxKag",   // 채널 번호 — 채널에 새 영상을 올리면 홈페이지에 저절로 나옵니다 (고치지 마세요)
+
+  // ── 새가족 · 교제 사진 ──────────────────────
+  // 1) 깃허브 images 폴더에 사진을 올립니다 (Add file → Upload files)
+  // 2) 아래에 한 줄씩 적습니다. 맨 위에 적은 사진이 가장 먼저 나옵니다.
+  //    예) { photo: "images/newfamily-1.jpg", caption: "새가족 환영회", date: "2026-12-06" },
+  // 사진이 하나도 없으면 "사진 준비 중" 칸이 보입니다.
+  fellowship: {
+    title: "새가족을 환영합니다",
+    text: "처음 오신 분도 한 가족입니다. 함께 예배하고, 밥을 나누고, 삶을 나누는 목포온누리교회의 모습입니다.",
+    photos: [
+    ]
+  },
 
   // ── 교회 소식 (맨 위가 최신) ─────────────────
   news: [

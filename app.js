@@ -17,7 +17,7 @@
 
   // ── 첫 화면: 사진 + 큰 글자 한 자씩 ──
   if (C.heroPhoto) $("heroImg").innerHTML = `<img src="${esc(C.heroPhoto)}" alt="" fetchpriority="high">`;
-  else $("heroImg").style.display = "none";
+  else { $("heroImg").style.display = "none"; $("home").classList.add("noimg"); }
   const big = document.querySelector(".s1 .tx02");
   if (C.bigWord) big.innerHTML = [...C.bigWord].map((ch, i) =>
     `<span class="ch" style="transition-delay:${0.15 + i * 0.06}s">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
@@ -67,7 +67,36 @@
     <li class="rv"><span class="no">${pad(i + 1)}</span><span class="nm">${esc(w.name)}</span>
       <span class="tm">${splitTime(w.time)}</span>${w.place ? `<span class="pl">${esc(w.place)}</span>` : ""}</li>`).join("");
 
+  // ── 새가족 · 교제 사진 ──
+  const F = C.fellowship || {};
+  $("famTitle").textContent = F.title || "";
+  $("famText").textContent = F.text || "";
+  const photos = (F.photos || []).filter((p) => p && p.photo);
+  $("gallery").innerHTML = photos.length
+    ? photos.map((p, i) => `
+      <button class="gitem rv" data-i="${i}">
+        <span class="gimg"><img src="${esc(p.photo)}" alt="${esc(p.caption || "교제 사진")}" loading="lazy"></span>
+        ${p.caption || p.date ? `<span class="gcap"><b>${esc(p.caption || "")}</b><small>${esc(p.date || "")}</small></span>` : ""}
+      </button>`).join("")
+    : [1, 2, 3].map(() => `<div class="gitem empty rv"><span class="gimg"><span>사진 준비 중</span></span></div>`).join("");
+  const lb = $("lb");
+  const closeLb = () => { lb.classList.remove("on"); document.body.style.overflow = ""; };
+  $("gallery").querySelectorAll("button.gitem").forEach((b) => (b.onclick = () => {
+    const p = photos[b.dataset.i];
+    lb.querySelector("img").src = p.photo;
+    lb.querySelector("figcaption").textContent = [p.caption, p.date].filter(Boolean).join(" · ");
+    lb.classList.add("on"); document.body.style.overflow = "hidden";
+  }));
+  lb.onclick = (e) => { if (e.target.tagName !== "IMG") closeLb(); };
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
+
   // ── 설교 ──
+  if (C.youtubeChannelId) {
+    const list = "UU" + C.youtubeChannelId.replace(/^UC/, "");
+    $("latest").innerHTML = `<p class="lt">최근 영상 <small>채널에 새 영상이 올라오면 저절로 바뀝니다</small></p>
+      <div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${esc(list)}"
+        title="${esc(C.name)} 최근 설교 영상" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+  } else $("latest").style.display = "none";
   if (C.sermons.length) {
     $("sermonList").innerHTML = C.sermons.map((s) => `
       <div class="video rv">

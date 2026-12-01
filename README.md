@@ -22,3 +22,12 @@
 
 ## 홈페이지 주소
 https://dlwnstjr3128-source.github.io/mokpo-onnuri/
+
+## 새가족 · 교제 사진 올리는 법
+1. 깃허브에서 `images` 폴더를 누르고, 오른쪽 위 **Add file → Upload files**로 사진을 올립니다. (파일 이름은 영어·숫자로. 예: `newfamily-1.jpg`)
+2. `content.js`의 `fellowship` → `photos` 안에 한 줄을 적습니다.
+   `{ photo: "images/newfamily-1.jpg", caption: "새가족 환영회", date: "2026-12-06" },`
+3. **Commit changes**를 누르면 1~2분 뒤 홈페이지에 나옵니다. 사진을 누르면 크게 보입니다.
+
+## 설교 영상
+유튜브 채널에 새 영상을 올리면 홈페이지 '최근 영상'에 저절로 나옵니다. 따로 고칠 것이 없습니다.
