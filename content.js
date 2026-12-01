@@ -21,7 +21,7 @@ const CHURCH = {
 
   // ── 담임목사 인사말 ─────────────────────────
   pastor: {
-    name: "이준석 목사",
+    name: "이준석",
     nameEn: "LEE JUNSEOK",
     photo: "images/pastor.jpg",   // 사진을 images 폴더에 올리고 "images/pastor.jpg" 처럼 적으세요
     greeting: [

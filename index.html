@@ -7,6 +7,7 @@
 <meta name="description" content="세상에서 소금과 빛의 사명을 감당하는 건강한 교회 — 목포온누리교회">
 <meta property="og:title" content="목포온누리교회">
 <meta property="og:description" content="세상에서 소금과 빛의 사명을 감당하는 건강한 교회">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#F9FAFB">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,8 +26,8 @@
     <a href="#about">교회 소개</a>
     <a href="#ministry">사역</a>
     <a href="#worship">예배 안내</a>
+    <a href="#sermon">말씀</a>
     <a href="#family">교제</a>
-    <a href="#sermon">설교</a>
     <a href="#news">교회 소식</a>
     <a href="#visit">오시는 길</a>
   </nav>
@@ -37,8 +38,8 @@
   <a href="#about">교회 소개</a>
   <a href="#ministry">사역</a>
   <a href="#worship">예배 안내</a>
+  <a href="#sermon">말씀</a>
   <a href="#family">교제</a>
-  <a href="#sermon">설교</a>
   <a href="#news">교회 소식</a>
   <a href="#visit">오시는 길</a>
 </nav>
@@ -84,9 +85,9 @@
     <div class="leader">
       <div class="lphoto rv" id="pastorPhoto"></div>
       <div class="ltext">
-        <h2 class="lname rv"><b id="pastorName"></b><small id="pastorEn"></small></h2>
+        <h2 class="lname rv"><b>샬롬!</b></h2>
         <div class="greet rv" id="greeting"></div>
-        <p class="sign rv"><span data-k="name"></span> 담임 <b id="pastorName2"></b></p>
+        <p class="sign rv"><span data-k="name"></span> 담임목사 <b id="pastorName2"></b></p>
       </div>
     </div>
   </div>
@@ -101,7 +102,20 @@
   </div>
 </section>
 
-<!-- 5-1. 교제 · 교회 이야기 -->
+<!-- 5-1. 말씀 -->
+<section id="sermon" class="s6 dark">
+  <div class="wrap">
+    <p class="pill inv rv"><span>SERMON</span>말씀</p>
+    <h2 class="big rv"><p>들음에서 나는 <span class="en">FAITH</span></p></h2>
+    <p class="sub rv">믿음은 들음에서 나며 들음은 그리스도의 말씀으로 말미암았느니라 (로마서 10:17)</p>
+    <div class="latest rv" id="latest"></div>
+    <div class="past" id="past"></div>
+    <div class="videos" id="sermonList"></div>
+    <div class="btns rv" id="channel"></div>
+  </div>
+</section>
+
+<!-- 6. 교제 · 교회 이야기 -->
 <section id="family" class="s8">
   <div class="wrap">
     <p class="pill rv"><span>FELLOWSHIP</span>교제 · 교회 이야기</p>
@@ -113,19 +127,6 @@
   </div>
 </section>
 <div class="lb" id="lb" aria-hidden="true"><button class="lb-x" aria-label="닫기">×</button><figure><img alt=""><div class="lbv"></div><figcaption></figcaption></figure></div>
-
-<!-- 6. 설교 -->
-<section id="sermon" class="s6 dark">
-  <div class="wrap">
-    <p class="pill inv rv"><span>SERMON</span>설교 말씀</p>
-    <h2 class="big rv"><p>들음에서 나는 <span class="en">FAITH</span></p></h2>
-    <p class="sub rv">믿음은 들음에서 나며 들음은 그리스도의 말씀으로 말미암았느니라 (로마서 10:17)</p>
-    <div class="latest rv" id="latest"></div>
-    <div class="past" id="past"></div>
-    <div class="videos" id="sermonList"></div>
-    <div class="btns rv" id="channel"></div>
-  </div>
-</section>
 
 <!-- 7. 교회 소식 -->
 <section id="news" class="s5">

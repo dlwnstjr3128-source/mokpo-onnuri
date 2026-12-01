@@ -64,9 +64,7 @@
 
   // ── 담임목사 ──
   $("greeting").innerHTML = (C.pastor.greeting || []).map((p) => `<p>${esc(p)}</p>`).join("");
-  $("pastorName").textContent = C.pastor.name;
   $("pastorName2").textContent = C.pastor.name;
-  $("pastorEn").textContent = C.pastor.nameEn || "";
   $("pastorPhoto").innerHTML = C.pastor.photo
     ? `<img src="${esc(C.pastor.photo)}" alt="${esc(C.pastor.name)}">` : "";
   if (!C.pastor.photo) $("pastorPhoto").style.display = "none";
@@ -139,7 +137,7 @@
 
   const lb = $("lb"), lbImg = lb.querySelector("img"), lbV = lb.querySelector(".lbv");
   const openLb = (p) => {
-    if (p.kind === "video") { lbImg.style.display = "none"; lbV.innerHTML = `<div class="frame"><iframe src="${embed(p.vid, 1)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`; }
+    if (p.kind === "video") { lbImg.style.display = "none"; lbV.innerHTML = `<div class="frame"><iframe referrerpolicy="strict-origin-when-cross-origin" src="${embed(p.vid, 1)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`; }
     else { lbV.innerHTML = ""; lbImg.style.display = ""; lbImg.src = p.photo; }
     lb.querySelector("figcaption").textContent = [p.caption, p.date].filter(Boolean).join(" · ");
     lb.classList.add("on"); document.body.style.overflow = "hidden";
@@ -151,7 +149,7 @@
   // ── 설교 ──
   const playMain = (v, auto) => {
     $("latest").innerHTML = `<p class="lt">${esc(v.title)} <small>${esc(v.date || "")}</small></p>
-      <div class="frame"><iframe src="${embed(v.id, auto)}" title="${esc(v.title)}"
+      <div class="frame"><iframe referrerpolicy="strict-origin-when-cross-origin" src="${embed(v.id, auto)}" title="${esc(v.title)}"
         allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
   };
   $("latest").innerHTML = `<p class="lt">최근 예배 영상을 불러오는 중…</p><div class="frame"></div>`;
@@ -179,7 +177,7 @@
   if (C.sermons.length) {
     $("sermonList").innerHTML = C.sermons.map((s) => `
       <div class="video rv">
-        <div class="frame"><iframe src="${embed(esc(s.youtube))}"
+        <div class="frame"><iframe referrerpolicy="strict-origin-when-cross-origin" src="${embed(esc(s.youtube))}"
           title="${esc(s.title)}" loading="lazy" allowfullscreen></iframe></div>
         <h3>${esc(s.title)}</h3>
         <p>${esc(s.date)} · ${esc(s.text)}</p>
