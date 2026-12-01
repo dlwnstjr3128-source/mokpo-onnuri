@@ -55,8 +55,9 @@
       <div class="vbox">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy">` : ""}</div>
       <p class="label">${pad(i + 1)} / ${pad(all.length)}<b>${esc(m.title)}</b></p>
       <div class="copy">
-        <p class="tx01">${esc(m.title)}</p>
+        <p class="tx01">${esc(m.title)}${(m.keys || []).map((k) => `<span class="key">${esc(k)}</span>`).join("")}</p>
         <p class="desc">${esc(m.text)}</p>
+        ${m.verse ? `<p class="mverse">“${esc(m.verse)}”${m.ref ? `<cite>${esc(m.ref)}</cite>` : ""}</p>` : ""}
         <div class="tx02"><span class="ol">${esc(m.en || m.title)}</span><span class="fl" aria-hidden="true">${esc(m.en || m.title)}</span>
           <span class="num">${pad(i + 1)}</span></div>
       </div>
@@ -100,7 +101,13 @@
     }
   };
   const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-  const embed = (id, auto) => `https://www.youtube.com/embed/${id}?rel=0${auto ? "&autoplay=1" : ""}`;
+  // 유튜브에 "어느 홈페이지에서 여는지"를 꼭 알려 줘야 오류(153)가 나지 않습니다.
+  const here = /^https?:/.test(location.protocol) ? location.origin : "";
+  const embed = (id, auto) => `https://www.youtube.com/embed/${id}?rel=0&playsinline=1${auto ? "&autoplay=1" : ""}` +
+    (here ? `&origin=${encodeURIComponent(here)}&widget_referrer=${encodeURIComponent(location.href.split("#")[0])}` : "");
+  const watch = (id) => `https://www.youtube.com/watch?v=${id}`;
+  const ifr = (id, title) => `<iframe referrerpolicy="strict-origin-when-cross-origin" src="${embed(id, true)}" title="${esc(title || "")}"
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
 
   // ── 교제 · 교회 이야기 ──
   const F = C.fellowship || {};
@@ -137,7 +144,7 @@
 
   const lb = $("lb"), lbImg = lb.querySelector("img"), lbV = lb.querySelector(".lbv");
   const openLb = (p) => {
-    if (p.kind === "video") { lbImg.style.display = "none"; lbV.innerHTML = `<div class="frame"><iframe referrerpolicy="strict-origin-when-cross-origin" src="${embed(p.vid, 1)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`; }
+    if (p.kind === "video") { lbImg.style.display = "none"; lbV.innerHTML = here ? `<div class="frame">${ifr(p.vid, p.caption)}</div><a class="ytgo" href="${watch(p.vid)}" target="_blank" rel="noopener">화면이 안 나오면 ▶ 유튜브에서 보기</a>` : ""; if (!here) { open(watch(p.vid), "_blank"); return; } }
     else { lbV.innerHTML = ""; lbImg.style.display = ""; lbImg.src = p.photo; }
     lb.querySelector("figcaption").textContent = [p.caption, p.date].filter(Boolean).join(" · ");
     lb.classList.add("on"); document.body.style.overflow = "hidden";
@@ -147,10 +154,14 @@
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
 
   // ── 설교 ──
+  // 큰 화면: 처음에는 사진(썸네일)만 보여 주고, 누르면 그 자리에서 재생합니다.
   const playMain = (v, auto) => {
     $("latest").innerHTML = `<p class="lt">${esc(v.title)} <small>${esc(v.date || "")}</small></p>
-      <div class="frame"><iframe referrerpolicy="strict-origin-when-cross-origin" src="${embed(v.id, auto)}" title="${esc(v.title)}"
-        allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+      <div class="frame">${auto && here ? ifr(v.id, v.title)
+        : `<button class="poster" aria-label="영상 재생"><img src="${thumb(v.id)}" alt=""><span class="playbtn"></span></button>`}</div>
+      <a class="ytgo" href="${watch(v.id)}" target="_blank" rel="noopener">화면이 안 나오면 ▶ 유튜브에서 보기</a>`;
+    const pb = $("latest").querySelector(".poster");
+    if (pb) pb.onclick = () => { if (here) playMain(v, true); else open(watch(v.id), "_blank"); };
   };
   $("latest").innerHTML = `<p class="lt">최근 예배 영상을 불러오는 중…</p><div class="frame"></div>`;
   loadVideos().then((all) => {
@@ -177,7 +188,7 @@
   if (C.sermons.length) {
     $("sermonList").innerHTML = C.sermons.map((s) => `
       <div class="video rv">
-        <div class="frame"><iframe referrerpolicy="strict-origin-when-cross-origin" src="${embed(esc(s.youtube))}"
+        <div class="frame"><iframe referrerpolicy="strict-origin-when-cross-origin" src="${embed(esc(s.youtube), false)}"
           title="${esc(s.title)}" loading="lazy" allowfullscreen></iframe></div>
         <h3>${esc(s.title)}</h3>
         <p>${esc(s.date)} · ${esc(s.text)}</p>
