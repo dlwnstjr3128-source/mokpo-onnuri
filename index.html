@@ -2,88 +2,150 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>목포온누리교회</title>
 <meta name="description" content="세상에서 소금과 빛의 사명을 감당하는 건강한 교회 — 목포온누리교회">
 <meta property="og:title" content="목포온누리교회">
 <meta property="og:description" content="세상에서 소금과 빛의 사명을 감당하는 건강한 교회">
+<meta name="theme-color" content="#F9FAFB">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 글꼴: Pretendard(깃허브 orioncactus/pretendard) + Archivo(영어 큰 글자) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <a class="logo" href="#home"><span>✝</span> <b data-k="name"></b></a>
-  <button class="menu-btn" aria-label="메뉴">☰</button>
-  <nav>
+
+<!-- 위쪽 머리줄 -->
+<header class="hd" id="hd">
+  <a class="logo" href="#home"><b data-k="name"></b><small data-k="nameEn"></small></a>
+  <nav class="gnb">
     <a href="#about">교회 소개</a>
-    <a href="#worship">예배 안내</a>
     <a href="#ministry">사역</a>
+    <a href="#worship">예배 안내</a>
     <a href="#sermon">설교</a>
     <a href="#news">교회 소식</a>
     <a href="#visit">오시는 길</a>
   </nav>
+  <a class="cta" href="#worship">예배 시간</a>
+  <button class="burger" id="burger" aria-label="메뉴 열기"><i></i><i></i></button>
 </header>
+<nav class="mnav" id="mnav">
+  <a href="#about">교회 소개</a>
+  <a href="#ministry">사역</a>
+  <a href="#worship">예배 안내</a>
+  <a href="#sermon">설교</a>
+  <a href="#news">교회 소식</a>
+  <a href="#visit">오시는 길</a>
+</nav>
 
-<section id="home" class="hero">
-  <div class="hero-in">
-    <p class="en" data-k="nameEn"></p>
-    <h1 data-k="name"></h1>
-    <p class="tag" data-k="tagline"></p>
-    <p class="verse" data-k="verse"></p>
-    <div class="btns">
-      <a class="btn gold" href="#worship">예배 시간 보기</a>
+<!-- 1. 첫 화면 -->
+<section id="home" class="s1">
+  <div class="img" id="heroImg"></div>
+  <div class="copy">
+    <span class="chip" data-k="denomination"></span>
+    <p class="tx01" data-k="tagline"></p>
+    <h1 class="tx02" data-k="bigWord"></h1>
+  </div>
+  <span class="scroll">SCROLL</span>
+</section>
+
+<!-- 2. 소개 -->
+<section id="about" class="s2">
+  <div class="wrap">
+    <p class="pill rv"><span>WELCOME</span><em class="welcome"></em></p>
+    <div class="big rv">
+      <p>세상의 <span class="en">SALT,</span></p>
+      <p>세상의 <span class="en">LIGHT.</span></p>
+    </div>
+    <p class="verse rv" data-k="verse"></p>
+    <div class="btns rv">
+      <a class="btn" href="#worship">예배 시간 보기</a>
       <a class="btn line" href="#visit">오시는 길</a>
     </div>
   </div>
 </section>
 
-<section id="about" class="sec">
-  <h2>담임목사 인사</h2>
-  <div class="greet">
-    <div class="photo" id="pastorPhoto">🙏</div>
-    <div>
-      <div id="greeting"></div>
-      <p class="sign"><span data-k="name"></span> 담임 <b id="pastorName"></b></p>
+<!-- 3. 사역 (어두운 큰 화면) -->
+<section id="ministry" class="s3 dark">
+  <div class="intro-hd wrap"><p class="pill inv"><span>MINISTRY</span>우리가 함께하는 일</p></div>
+  <div id="ministryList"></div>
+</section>
+
+<!-- 4. 담임목사 인사 -->
+<section id="pastor" class="s4">
+  <div class="wrap">
+    <p class="pill rv"><span>PASTOR</span>담임목사 인사</p>
+    <div class="leader">
+      <div class="lphoto rv" id="pastorPhoto"></div>
+      <div class="ltext">
+        <h2 class="lname rv"><b id="pastorName"></b><small id="pastorEn"></small></h2>
+        <div class="greet rv" id="greeting"></div>
+        <p class="sign rv"><span data-k="name"></span> 담임 <b id="pastorName2"></b></p>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="worship" class="sec alt">
-  <h2>예배 안내</h2>
-  <div class="cards" id="worshipList"></div>
-</section>
-
-<section id="ministry" class="sec">
-  <h2>사역 소개</h2>
-  <div class="cards" id="ministryList"></div>
-</section>
-
-<section id="sermon" class="sec alt">
-  <h2>설교 말씀</h2>
-  <div class="videos" id="sermonList"></div>
-  <p class="center" id="channel"></p>
-</section>
-
-<section id="news" class="sec">
-  <h2>교회 소식</h2>
-  <ul class="news" id="newsList"></ul>
-</section>
-
-<section id="visit" class="sec alt">
-  <h2>오시는 길</h2>
-  <div class="visit">
-    <p class="addr">📍 <span data-k="address"></span></p>
-    <div class="maps" id="maps"></div>
-    <ul class="contact" id="contact"></ul>
+<!-- 5. 예배 안내 -->
+<section id="worship" class="s5">
+  <div class="wrap">
+    <p class="pill rv"><span>WORSHIP</span>예배 안내</p>
+    <h2 class="big rv"><p>함께 드리는 <span class="en">WORSHIP</span></p></h2>
+    <ol class="rows" id="worshipList"></ol>
   </div>
 </section>
 
-<footer>
-  <p><b data-k="name"></b> · <span data-k="denomination"></span></p>
-  <p data-k="address"></p>
-  <p class="small">© <span id="year"></span> <span data-k="name"></span></p>
+<!-- 6. 설교 -->
+<section id="sermon" class="s6 dark">
+  <div class="wrap">
+    <p class="pill inv rv"><span>SERMON</span>설교 말씀</p>
+    <h2 class="big rv"><p>들음에서 나는 <span class="en">FAITH</span></p></h2>
+    <p class="sub rv">믿음은 들음에서 나며 들음은 그리스도의 말씀으로 말미암았느니라 (로마서 10:17)</p>
+    <div class="videos" id="sermonList"></div>
+    <div class="btns rv" id="channel"></div>
+  </div>
+</section>
+
+<!-- 7. 교회 소식 -->
+<section id="news" class="s5">
+  <div class="wrap">
+    <p class="pill rv"><span>NEWS</span>교회 소식</p>
+    <ol class="rows news" id="newsList"></ol>
+  </div>
+</section>
+
+<!-- 8. 오시는 길 -->
+<section id="visit" class="s7 dark">
+  <div class="vbg" id="visitBg"></div>
+  <div class="wrap">
+    <p class="pill inv rv"><span>VISIT</span>오시는 길</p>
+    <p class="sub rv">“와서 보라” (요한복음 1:39)</p>
+    <h2 class="huge rv"><span class="ol">COME</span><span class="ol">&amp; SEE</span></h2>
+    <div class="vinfo">
+      <div class="vrow rv"><span class="no">01</span><div><small>주소</small><b data-k="address"></b></div>
+        <button class="copy-btn" data-copy-k="address">주소 복사</button></div>
+      <div class="vrow rv" id="phoneRow"><span class="no">02</span><div><small>전화</small><b><a id="phoneLink"></a></b></div>
+        <button class="copy-btn" data-copy-k="phone">번호 복사</button></div>
+      <div class="vrow rv" id="emailRow"><span class="no">03</span><div><small>이메일</small><b><a id="emailLink"></a></b></div></div>
+      <div class="vrow rv" id="parkRow"><span class="no">04</span><div><small>주차</small><b data-k="parking"></b></div></div>
+    </div>
+    <div class="btns rv" id="maps"></div>
+  </div>
+</section>
+
+<footer class="ft">
+  <div class="wrap">
+    <p class="fname"><b data-k="name"></b></p>
+    <p><span data-k="denomination"></span> · <span data-k="address"></span></p>
+    <p class="small">© <span id="year"></span> <span data-k="name"></span>. All rights reserved.</p>
+  </div>
 </footer>
+
+<a class="fab" id="fab" aria-label="전화 걸기">☎</a>
+<div class="toast" id="toast"></div>
 
 <script src="content.js"></script>
 <script src="app.js"></script>

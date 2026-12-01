@@ -15,6 +15,10 @@
   (유튜브 주소 `youtube.com/watch?v=ABC123` 에서 `ABC123` 부분)
 - **교회 소식**: `news` 맨 위에 한 줄 추가
 - **목사님 사진**: `images` 폴더에 사진 올리고 `photo: "images/pastor.jpg"`
+- **첫 화면 큰 영어 글자**: `bigWord: "ONNURI"` 를 바꾸면 됩니다. 글자 수에 맞춰 크기가 저절로 맞춰집니다.
+- **사역 화면**: `ministries` 안의 `en`(크게 나오는 영어 단어), `title`, `text`, `photo`(배경 사진 주소)
+- **사진 바꾸기**: `heroPhoto`(첫 화면), `visitPhoto`(오시는 길 배경)에 사진 주소를 넣습니다.
+  교회 사진을 `images` 폴더에 올리고 `"images/사진이름.jpg"` 처럼 적어도 됩니다.
 
 ## 홈페이지 주소
 https://dlwnstjr3128-source.github.io/mokpo-onnuri/

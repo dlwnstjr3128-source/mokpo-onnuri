@@ -14,10 +14,13 @@ const CHURCH = {
   tagline: "세상에서 소금과 빛의 사명을 감당하는 건강한 교회",
   verse: "너희는 세상의 소금이니… 너희는 세상의 빛이라 (마태복음 5:13-14)",
   denomination: "대한예수교장로회(개혁)",
+  bigWord: "ONNURI",          // 첫 화면 맨 아래 크게 보이는 영어 글자
+  heroPhoto: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1200&q=80",
 
   // ── 담임목사 인사말 ─────────────────────────
   pastor: {
     name: "이준석 목사",
+    nameEn: "LEE JUNSEOK",
     photo: "images/pastor.jpg",   // 사진을 images 폴더에 올리고 "images/pastor.jpg" 처럼 적으세요
     greeting: [
       "목포온누리교회 홈페이지에 오신 것을 환영합니다.",
@@ -37,11 +40,16 @@ const CHURCH = {
   ],
 
   // ── 사역 소개 ───────────────────────────────
+  // en: 화면에 크게 나오는 영어 단어 / photo: 배경 사진 주소
   ministries: [
-    { icon: "📖", title: "말씀과 설교",  text: "성경을 바르게 풀어 삶에 닿는 설교로 함께 자랍니다." },
-    { icon: "🌱", title: "제자훈련",     text: "한 사람을 예수님의 제자로 세우는 훈련을 합니다." },
-    { icon: "✋", title: "오감성경",     text: "보고·듣고·만지며 성경을 온몸으로 배우는 성경공부입니다." },
-    { icon: "🤝", title: "이웃 섬김",    text: "목포 지역 이웃을 돌보며 소금과 빛으로 살아갑니다." }
+    { en: "WORD",     title: "말씀과 설교", text: "성경을 바르게 풀어 삶에 닿는 설교로 함께 자랍니다.",
+      photo: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=1600&q=80" },
+    { en: "DISCIPLE", title: "제자훈련",    text: "한 사람을 예수님의 제자로 세우는 훈련을 합니다.",
+      photo: "https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=1600&q=80" },
+    { en: "SENSE",    title: "오감성경",    text: "보고·듣고·만지며 성경을 온몸으로 배우는 성경공부입니다.",
+      photo: "https://images.unsplash.com/photo-1445445290350-18a3b86e0b5a?w=1600&q=80" },
+    { en: "SERVE",    title: "이웃 섬김",   text: "목포 지역 이웃을 돌보며 소금과 빛으로 살아갑니다.",
+      photo: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=1600&q=80" }
   ],
 
   // ── 설교 영상 (유튜브) ──────────────────────
@@ -61,5 +69,6 @@ const CHURCH = {
   phone: "061-276-0691",
   email: "dlwnstjr3128@hanmail.net",
   kakao: "",              // 카카오톡 채널 주소 (있으면)
-  parking: "교회 주변 및 뒷편 주차장"
+  parking: "교회 주변 및 뒷편 주차장",
+  visitPhoto: "https://images.unsplash.com/photo-1519491050282-cf00c82424b4?w=1600&q=80"
 };
