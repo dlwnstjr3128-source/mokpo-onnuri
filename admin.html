@@ -66,6 +66,7 @@
 <body>
 <div class="top"><h1>목포온누리교회 · 홈페이지 관리</h1>
   <a href="https://dlwnstjr3128-source.github.io/mokpo-onnuri/" target="_blank" id="viewSite">홈페이지 보기 ↗</a>
+  <a href="#" id="copyKey" class="hide" title="휴대폰 등 다른 기기에 넣을 열쇠를 복사합니다">열쇠 복사</a>
   <a href="#" id="lockBtn" class="hide">잠그기</a>
   <a href="#" id="logout" class="hide">이 기기에서 열쇠 지우기</a></div>
 
@@ -164,11 +165,11 @@
   const okPin = (p) => /^[0-9]{4,8}$/.test(p);
 
   // ── 들어가기 ──
-  const boxes = ["loginBox", "pinBox", "setPinBox", "editor", "saveBar", "logout", "lockBtn"];
+  const boxes = ["loginBox", "pinBox", "setPinBox", "editor", "saveBar", "logout", "lockBtn", "copyKey"];
   const show = (...ids) => boxes.forEach((b) => $(b).classList.toggle("hide", !ids.includes(b)));
   const showLogin = (msg) => { show("loginBox"); $("loginErr").textContent = msg || ""; };
   const showPin = (msg) => { show("pinBox"); $("pinErr").textContent = msg || ""; $("pinIn").value = ""; $("pinIn").focus(); };
-  const showEditor = () => show("editor", "saveBar", "logout", "lockBtn");
+  const showEditor = () => show("editor", "saveBar", "logout", "lockBtn", "copyKey");
   const clearKey = () => { [LOCK, TRIES, OLD].forEach((k) => localStorage.removeItem(k)); sessionStorage.removeItem(OLD); token = ""; };
 
   $("loginBtn").onclick = () => { token = $("tokenIn").value.trim(); if (!token) return; start(); };
@@ -193,6 +194,10 @@
     await lockToken(a); showEditor();
   };
   $("newPin2").onkeydown = (e) => { if (e.key === "Enter") $("setPinBtn").click(); };
+  $("copyKey").onclick = async (e) => { e.preventDefault(); if (!token) return;
+    try { await navigator.clipboard.writeText(token);
+      alert("열쇠를 복사했습니다.\n휴대폰 관리자 화면의 열쇠 칸에 붙여 넣으세요.\n카카오톡 등으로 보냈다면, 붙여 넣은 뒤 그 메시지를 꼭 지워 주세요."); }
+    catch (_) { prompt("아래 열쇠를 길게 눌러(또는 Command+C) 복사하세요.", token); } };
   $("lockBtn").onclick = (e) => { e.preventDefault(); if (dirty && !confirm("저장하지 않은 내용이 사라집니다. 잠글까요?")) return;
     sessionStorage.removeItem(OLD); token = ""; dirty = false; location.reload(); };
   $("logout").onclick = (e) => { e.preventDefault();
