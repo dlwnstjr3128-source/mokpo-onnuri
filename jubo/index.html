@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>목포온누리교회 주보</title>
+<meta name="theme-color" content="#1f3b5a">
+<style>
+  :root{
+    --deep:#1f3b5a; --mid:#3f6488; --gold:#c9a45c; --paper:#f4f6f9;
+    --ink:#2b2f36; --grey:#7a808a; --line:#e3e5e8; --hdr:52px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    -webkit-text-size-adjust:100%;}
+  header{position:sticky;top:0;z-index:20;height:var(--hdr);display:flex;align-items:center;gap:9px;
+    padding:0 14px;background:rgba(244,246,249,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  header .logo{width:30px;height:30px;border-radius:50%;background:var(--deep);color:var(--gold);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;}
+  header .t{font-size:15px;font-weight:700;color:var(--deep);}
+  header .n{margin-left:auto;font-size:11.5px;color:var(--grey);font-variant-numeric:tabular-nums;}
+
+  /* 한 장 = 한 화면 */
+  .viewer{position:sticky;top:var(--hdr);z-index:5;height:calc(100svh - var(--hdr));overflow-y:auto;
+    scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;background:#e8edf3;}
+  .slide{height:calc(100svh - var(--hdr));scroll-snap-align:start;scroll-snap-stop:always;
+    display:flex;align-items:center;justify-content:center;padding:6px;}
+  .card{width:100%;max-width:calc((100svh - var(--hdr) - 12px) * 9 / 16);aspect-ratio:9/16;max-height:100%;
+    background:#fff;border-radius:8px;box-shadow:0 6px 22px rgba(31,59,90,.16);overflow:auto;
+    padding:1.8em 1.3em;display:flex;word-break:keep-all;flex-direction:column;
+    /* 글자 크기를 카드 너비에 비례: 창을 줄이면 글자도 같이 줄어 줄바꿈 모양이 그대로 */
+    font-size:min(calc((100vw - 12px) / 24), calc((100svh - var(--hdr) - 12px) * 9 / 16 / 24));line-height:1.65;}
+  .card .en{font-size:.72em;letter-spacing:.22em;color:var(--gold);font-weight:700;}
+  .card h2{margin:.2em 0 .8em;font-size:1.5em;color:var(--deep);border-bottom:2px solid var(--gold);padding-bottom:.4em;}
+  .card ul{list-style:none;margin:0;padding:0;}
+  .card li{padding:.45em 0;border-bottom:1px dashed var(--line);display:flex;gap:.8em;}
+  .card li b{color:var(--deep);min-width:5.5em;flex:none;}
+  .card li span.r{margin-left:auto;color:var(--grey);text-align:right;}
+  .card p{margin:.3em 0 .8em;}
+  .card .verse{background:var(--paper);border-left:3px solid var(--gold);padding:.7em .9em;border-radius:4px;color:var(--ink);}
+  .card a.btn{display:block;text-align:center;margin:.5em 0;padding:.75em;border-radius:10px;
+    background:var(--deep);color:#fff;text-decoration:none;font-weight:700;}
+  .card a.btn.yt{background:#ff0033;}
+  /* 표지 */
+  .card.cover{background:linear-gradient(165deg,var(--deep),#0f2238);color:#fff;justify-content:center;text-align:center;}
+  .cover .big{font-size:2.2em;font-weight:800;letter-spacing:.02em;margin:.3em 0;}
+  .cover .date{color:var(--gold);font-weight:700;}
+  .cover .theme{margin-top:2.2em;font-size:1.15em;font-weight:700;}
+  .cover .ref{color:#c9d3df;font-size:.85em;}
+  .cover .den{margin-top:auto;font-size:.8em;color:#9fb0c3;}
+
+  /* 오른쪽 원형 페이지 단추 */
+  .pager{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:100;
+    display:flex;flex-direction:column;gap:5px;padding:6px 4px;border-radius:16px;
+    background:rgba(255,255,255,.55);backdrop-filter:blur(6px);box-shadow:0 2px 12px rgba(31,59,90,.13);}
+  .pager button{width:20px;height:20px;padding:0;border-radius:50%;cursor:pointer;font:inherit;font-size:10px;font-weight:700;
+    background:rgba(255,255,255,.9);color:var(--mid);border:1px solid #a9bbd0;}
+  .pager button.on{background:var(--deep);color:#fff;border-color:var(--gold);}
+  body.sheet-open .pager{display:none;}
+  @media print{ .pager{display:none} }
+
+  /* 지난 주보 */
+  .past{max-width:620px;margin:0 auto;padding:26px 16px 48px;}
+  .past h2{font-size:13px;letter-spacing:.14em;color:var(--mid);margin:0 0 12px;}
+  ul.weeks{list-style:none;margin:0;padding:0;display:grid;gap:9px;}
+  ul.weeks button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#fff;
+    border:1px solid var(--line);border-radius:14px;padding:13px 15px;font:inherit;color:var(--ink);cursor:pointer;}
+  ul.weeks .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);}
+  ul.weeks .lab{font-size:14.5px;font-weight:600;color:var(--deep);}
+  ul.weeks .sub{margin-left:auto;font-size:11.5px;color:var(--grey);}
+  footer{max-width:620px;margin:0 auto;padding:0 16px 40px;text-align:center;font-size:11.5px;color:var(--grey);line-height:1.9;}
+  footer b{color:var(--deep);font-size:13px;}
+  footer .home{display:inline-block;margin-top:11px;padding:11px 20px;border-radius:24px;background:var(--deep);
+    color:#fff;font-size:13.5px;font-weight:700;text-decoration:none;}
+  .sheet{position:fixed;inset:0;z-index:40;background:#e8edf3;display:none;flex-direction:column;}
+  .sheet.open{display:flex;}
+  .sheet .bar{height:var(--hdr);display:flex;align-items:center;gap:10px;padding:0 12px;background:#f4f6f9;border-bottom:1px solid var(--line);}
+  .sheet .bar .ttl{font-size:13.5px;font-weight:700;color:var(--deep);}
+  .sheet .bar .cnt{font-size:11.5px;color:var(--grey);}
+  .sheet .bar button{margin-left:auto;border:0;background:var(--deep);color:#fff;font:inherit;font-size:12.5px;padding:7px 13px;border-radius:20px;}
+  .sheet .viewer{flex:1;height:auto;}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">온</span>
+  <span class="t">목포온누리교회 주보</span>
+  <span class="n" id="counter"></span>
+</header>
+
+<div class="viewer" id="weekViewer"></div>
+<nav class="pager" id="pager" aria-label="주보 페이지 바로가기"></nav>
+
+<section class="past">
+  <h2>지난 주보</h2>
+  <ul class="weeks" id="weekList"></ul>
+</section>
+
+<footer>
+  <b>목포온누리교회</b> · 대한예수교장로회(개혁)<br>
+  전라남도 목포시 원산로59번길 30 · <a href="tel:061-276-0691">061-276-0691</a><br>
+  <a class="home" href="https://dlwnstjr3128-source.github.io/mokpo-onnuri/" target="_blank" rel="noopener">교회 홈페이지</a><br>
+  <a href="admin.html" style="color:var(--grey);font-size:11px">관리자</a>
+</footer>
+
+<div class="sheet" id="sheet">
+  <div class="bar">
+    <span class="ttl" id="sheetTitle"></span>
+    <span class="cnt" id="sheetCount"></span>
+    <button type="button" id="closeSheet">닫기</button>
+  </div>
+  <div class="viewer" id="sheetViewer"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+/* 내용은 data.js 에 있습니다. 관리자 화면(admin.html)에서 고치세요. */
+var THIS_WEEK = JUBO.thisWeek, PAST = JUBO.past, FIXED = JUBO.fixed;
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function rows(list){ return "<ul>" + list.map(function(r){
+  return "<li><b>" + esc(r[0]) + "</b>" + esc(r[1] || "") + (r[2] ? '<span class="r">' + esc(r[2]) + "</span>" : "") + "</li>"; }).join("") + "</ul>"; }
+function head(en, ko){ return '<div class="en">' + en + "</div><h2>" + ko + "</h2>"; }
+
+// 한 주 내용 → 카드 HTML 목록
+function cards(w){
+  var s = w.sermon;
+  return [
+    '<div class="card cover"><div class="en">MOKPO ONNURI CHURCH</div><div class="big">목포온누리교회</div>' +
+      '<div class="date">' + esc(w.date) + '</div><div class="theme">“' + esc(FIXED.theme) + '”</div>' +
+      '<div class="ref">' + esc(FIXED.themeRef) + '</div><div class="den">대한예수교장로회(개혁) · 담임목사 이준석</div></div>',
+    '<div class="card">' + head("ORDER OF WORSHIP", "주일 예배 순서") + rows(w.order) + "</div>",
+    '<div class="card">' + head("SERMON", esc(s.title)) + "<p><b>본문</b> " + esc(s.text) + '</p><p class="verse">' + esc(s.verse) + "</p>" +
+      "<p><b>말씀의 요점</b></p><ul>" + s.points.map(function(p, i){ return "<li><b>" + (i + 1) + ".</b>" + esc(p) + "</li>"; }).join("") + "</ul>" +
+      "<p style='margin-top:1em'><b>함께 나눌 질문</b></p><ul>" + s.questions.map(function(q){ return "<li>" + esc(q) + "</li>"; }).join("") + "</ul></div>",
+    '<div class="card">' + head("NEWS", "교회 소식") + w.news.map(function(n){ return "<p><b>■ " + esc(n[0]) + "</b><br>" + esc(n[1]) + "</p>"; }).join("") + "</div>",
+    '<div class="card">' + head("PRAYER", "함께 드리는 기도") + "<ul>" + w.prayers.map(function(p){ return "<li>🙏 " + esc(p) + "</li>"; }).join("") + "</ul></div>",
+    '<div class="card">' + head("WORSHIP TIME", "예배 안내") + rows(FIXED.worship.map(function(r){ return [r[0], "", r[1] + " · " + r[2]]; })) + "</div>",
+    '<div class="card">' + head("CONNECT", "온라인 · 오시는 길") +
+      '<a class="btn" href="' + FIXED.home + '" target="_blank" rel="noopener">교회 홈페이지</a>' +
+      '<a class="btn yt" href="' + FIXED.youtube + '" target="_blank" rel="noopener">유튜브 (설교 영상)</a>' +
+      '<p style="margin-top:1.2em"><b>주소</b><br>' + esc(FIXED.address) + "</p>" +
+      '<p><b>전화</b><br><a href="tel:' + FIXED.phone + '">' + FIXED.phone + "</a></p></div>"
+  ];
+}
+
+function fillViewer(el, w){
+  el.innerHTML = cards(w).map(function(c, i){
+    return '<div class="slide" id="' + el.id + "-" + (i + 1) + '">' + c + "</div>"; }).join("");
+  return el.children.length;
+}
+
+var weekViewer = document.getElementById("weekViewer"), pager = document.getElementById("pager"), counter = document.getElementById("counter");
+var total = fillViewer(weekViewer, THIS_WEEK);
+for (var i = 1; i <= total; i++){
+  (function(n){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = n; b.setAttribute("aria-label", n + "장으로 이동");
+    b.onclick = function(){ window.scrollTo(0, 0); weekViewer.scrollTo({ top: (n - 1) * weekViewer.clientHeight, behavior: "smooth" }); };
+    pager.appendChild(b);
+  })(i);
+}
+function track(viewer, out, onIdx){
+  function upd(){
+    var n = viewer.children.length, idx = Math.min(Math.round(viewer.scrollTop / viewer.clientHeight) + 1, n);
+    out.textContent = idx + " / " + n; if (onIdx) onIdx(idx);
+  }
+  viewer.addEventListener("scroll", upd, { passive: true }); upd();
+}
+track(weekViewer, counter, function(idx){
+  [].forEach.call(pager.children, function(b, k){ b.classList.toggle("on", k === idx - 1); });
+});
+
+/* 지난 주보 */
+var sheet = document.getElementById("sheet"), sheetViewer = document.getElementById("sheetViewer"), sheetCount = document.getElementById("sheetCount");
+track(sheetViewer, sheetCount);
+var listEl = document.getElementById("weekList");
+if (!PAST.length) listEl.innerHTML = '<li style="color:var(--grey);font-size:12.5px">아직 지난 주보가 없습니다.</li>';
+PAST.forEach(function(w){
+  var li = document.createElement("li"), b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = '<span class="dot"></span><span class="lab">' + esc(w.label) + '</span><span class="sub">' + cards(w).length + "장</span>";
+  b.onclick = function(){
+    document.getElementById("sheetTitle").textContent = w.label;
+    fillViewer(sheetViewer, w); sheetViewer.scrollTop = 0; sheetCount.textContent = "1 / " + sheetViewer.children.length;
+    sheet.classList.add("open"); document.body.classList.add("sheet-open"); document.body.style.overflow = "hidden";
+  };
+  li.appendChild(b); listEl.appendChild(li);
+});
+document.getElementById("closeSheet").onclick = function(){
+  sheet.classList.remove("open"); document.body.classList.remove("sheet-open"); document.body.style.overflow = "";
+};
+</script>
+</body>
+</html>
