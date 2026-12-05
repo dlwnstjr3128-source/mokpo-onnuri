@@ -20,6 +20,7 @@
     display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;}
   header .t{font-size:15px;font-weight:700;color:var(--deep);}
   header .n{margin-left:auto;font-size:11.5px;color:var(--grey);font-variant-numeric:tabular-nums;}
+  header .adm{font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:14px;color:var(--deep);text-decoration:none;background:#fff;}
 
   /* 한 장 = 한 화면 */
   .viewer{position:sticky;top:var(--hdr);z-index:5;height:calc(100svh - var(--hdr));overflow-y:auto;
@@ -88,6 +89,7 @@
   <span class="logo">온</span>
   <span class="t">목포온누리교회 주보</span>
   <span class="n" id="counter"></span>
+  <a class="adm" href="admin.html">관리자</a>
 </header>
 
 <div class="viewer" id="weekViewer"></div>
