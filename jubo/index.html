@@ -126,26 +126,33 @@ function rows(list){ return "<ul>" + list.map(function(r){
   return "<li><b>" + esc(r[0]) + "</b>" + esc(r[1] || "") + (r[2] ? '<span class="r">' + esc(r[2]) + "</span>" : "") + "</li>"; }).join("") + "</ul>"; }
 function head(en, ko){ return '<div class="en">' + en + "</div><h2>" + ko + "</h2>"; }
 
-// 한 주 내용 → 카드 HTML 목록
-function cards(w){
-  var s = w.sermon;
-  return [
-    '<div class="card cover"><div class="en">MOKPO ONNURI CHURCH</div><div class="big">목포온누리교회</div>' +
+// 기본 화면들. 주마다 w.pages 에 순서가 있고, 없으면(예전 주보) DEFAULT 순서
+var DEFAULT = ["cover", "order", "sermon", "news", "prayers", "worship", "connect"];
+var BUILT = {
+  cover: function(w){ var c = FIXED.cover;
+    return '<div class="card cover"><div class="en">' + esc(c.en) + '</div><div class="big">' + esc(c.big) + '</div>' +
       '<div class="date">' + esc(w.date) + '</div><div class="theme">“' + esc(FIXED.theme) + '”</div>' +
-      '<div class="ref">' + esc(FIXED.themeRef) + '</div><div class="den">대한예수교장로회(개혁) · 담임목사 이준석</div></div>',
-    '<div class="card">' + head("ORDER OF WORSHIP", "주일 예배 순서") + rows(w.order) + "</div>",
-    '<div class="card">' + head("SERMON", esc(s.title)) + "<p><b>본문</b> " + esc(s.text) + '</p><p class="verse">' + esc(s.verse) + "</p>" +
+      '<div class="ref">' + esc(FIXED.themeRef) + '</div><div class="den">' + esc(c.den) + '</div></div>'; },
+  order: function(w){ return '<div class="card">' + head("ORDER OF WORSHIP", "주일 예배 순서") + rows(w.order) + "</div>"; },
+  sermon: function(w){ var s = w.sermon;
+    return '<div class="card">' + head("SERMON", esc(s.title)) + "<p><b>본문</b> " + esc(s.text) + '</p><p class="verse">' + esc(s.verse) + "</p>" +
       "<p><b>말씀의 요점</b></p><ul>" + s.points.map(function(p, i){ return "<li><b>" + (i + 1) + ".</b>" + esc(p) + "</li>"; }).join("") + "</ul>" +
-      "<p style='margin-top:1em'><b>함께 나눌 질문</b></p><ul>" + s.questions.map(function(q){ return "<li>" + esc(q) + "</li>"; }).join("") + "</ul></div>",
-    '<div class="card">' + head("NEWS", "교회 소식") + w.news.map(function(n){ return "<p><b>■ " + esc(n[0]) + "</b><br>" + esc(n[1]) + "</p>"; }).join("") + "</div>",
-    '<div class="card">' + head("PRAYER", "함께 드리는 기도") + "<ul>" + w.prayers.map(function(p){ return "<li>🙏 " + esc(p) + "</li>"; }).join("") + "</ul></div>",
-    '<div class="card">' + head("WORSHIP TIME", "예배 안내") + rows(FIXED.worship.map(function(r){ return [r[0], "", r[1] + " · " + r[2]]; })) + "</div>",
-    '<div class="card">' + head("CONNECT", "온라인 · 오시는 길") +
-      '<a class="btn" href="' + FIXED.home + '" target="_blank" rel="noopener">교회 홈페이지</a>' +
-      '<a class="btn yt" href="' + FIXED.youtube + '" target="_blank" rel="noopener">유튜브 (설교 영상)</a>' +
+      "<p style='margin-top:1em'><b>함께 나눌 질문</b></p><ul>" + s.questions.map(function(q){ return "<li>" + esc(q) + "</li>"; }).join("") + "</ul></div>"; },
+  news: function(w){ return '<div class="card">' + head("NEWS", "교회 소식") + w.news.map(function(n){ return "<p><b>■ " + esc(n[0]) + "</b><br>" + esc(n[1]) + "</p>"; }).join("") + "</div>"; },
+  prayers: function(w){ return '<div class="card">' + head("PRAYER", "함께 드리는 기도") + "<ul>" + w.prayers.map(function(p){ return "<li>🙏 " + esc(p) + "</li>"; }).join("") + "</ul></div>"; },
+  worship: function(){ return '<div class="card">' + head("WORSHIP TIME", "예배 안내") + rows(FIXED.worship.map(function(r){ return [r[0], "", r[1] + " · " + r[2]]; })) + "</div>"; },
+  connect: function(){ return '<div class="card">' + head("CONNECT", "온라인 · 오시는 길") +
+      '<a class="btn" href="' + esc(FIXED.home) + '" target="_blank" rel="noopener">교회 홈페이지</a>' +
+      '<a class="btn yt" href="' + esc(FIXED.youtube) + '" target="_blank" rel="noopener">유튜브 (설교 영상)</a>' +
       '<p style="margin-top:1.2em"><b>주소</b><br>' + esc(FIXED.address) + "</p>" +
-      '<p><b>전화</b><br><a href="tel:' + FIXED.phone + '">' + FIXED.phone + "</a></p></div>"
-  ];
+      '<p><b>전화</b><br><a href="tel:' + esc(FIXED.phone) + '">' + esc(FIXED.phone) + "</a></p></div>"; }
+};
+// 한 주 내용 → 카드 HTML 목록 (글자로 된 것은 기본 화면, 묶음은 직접 만든 화면)
+function cards(w){
+  return (w.pages || DEFAULT).map(function(p){
+    if (typeof p === "string") return BUILT[p] ? BUILT[p](w) : "";
+    return '<div class="card">' + head(esc(p.en || ""), esc(p.title || "")) + '<p style="white-space:pre-line">' + esc(p.body || "") + "</p></div>";
+  }).filter(Boolean);
 }
 
 function fillViewer(el, w){

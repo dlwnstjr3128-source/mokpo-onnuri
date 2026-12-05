@@ -8,6 +8,7 @@ var JUBO = {
   "thisWeek": {
     "date": "2026년 12월 6일",
     "label": "2026-12-06 주일",
+    "pages": ["cover", "order", "sermon", "news", "prayers", "worship", "connect"],
     "order": [
       [
         "예배로 부름",
@@ -87,6 +88,11 @@ var JUBO = {
   },
   "past": [],
   "fixed": {
+    "cover": {
+      "en": "MOKPO ONNURI CHURCH",
+      "big": "목포온누리교회",
+      "den": "대한예수교장로회(개혁) · 담임목사 이준석"
+    },
     "theme": "주 뜻대로 합력하여 선을 이루라",
     "themeRef": "2027 표어 · 로마서 8:28",
     "worship": [

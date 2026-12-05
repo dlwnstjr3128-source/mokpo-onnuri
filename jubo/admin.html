@@ -287,7 +287,29 @@
       h("p", { class: "help" }, "날짜를 고르면 표지와 지난 주보 목록 이름이 저절로 바뀝니다."),
       h("p", { style: "margin-top:14px" }, h("button", { class: "btn", type: "button", onclick: newWeek }, "＋ 새 주보 시작 (이번 주는 「지난 주보」로 보내기)"))));
 
-    // 2. 예배 순서
+    // 2. 화면(장) 추가·삭제·순서
+    const NAMES = { cover: "표지 (첫 화면)", order: "주일 예배 순서", sermon: "설교", news: "교회 소식", prayers: "기도 제목", worship: "예배 안내", connect: "온라인 · 오시는 길" };
+    if (!W.pages) W.pages = Object.keys(NAMES);
+    const missing = Object.keys(NAMES).filter((k) => !W.pages.includes(k));
+    const pageSec = E.appendChild(section("화면 추가 · 삭제 · 순서", W.pages.length + "장", true,
+      h("p", { class: "help" }, "▲▼로 순서를 바꾸고, 지우기로 화면을 뺍니다. 기본 화면의 내용은 아래 각 칸에서 고칩니다."),
+      listBox(W.pages, (p) => typeof p === "string"
+        ? h("p", {}, "기본 화면: " + (NAMES[p] || p))
+        : h("div", {}, field("화면 제목", p, "title"), field("작은 영어 제목 (없어도 됩니다)", p, "en", { ph: "예) NOTICE" }), field("내용", p, "body", { area: true })),
+        () => ({ en: "", title: "새 화면", body: "" }), "새 화면 추가"),
+      missing.length ? h("p", { style: "margin-top:8px" }, "뺀 기본 화면 다시 넣기: ",
+        ...missing.map((k) => h("button", { class: "btn sm", type: "button", style: "margin:4px", onclick: () => { W.pages.push(k); setDirty(true); render(); } }, "＋ " + NAMES[k]))) : null));
+    // 기본 화면을 지우면 「다시 넣기」 단추가 바로 보이도록 다시 그림
+    pageSec.addEventListener("click", (e) => { if (e.target.classList.contains("del")) render(); });
+
+    // 3. 표지 (첫 화면)
+    E.append(section("표지 (첫 화면)", "", false,
+      field("맨 위 작은 영어 글씨", F.cover, "en"), field("큰 제목", F.cover, "big"),
+      h("p", { class: "help" }, "날짜는 위 「이번 주 날짜」에서 고릅니다."),
+      field("올해 표어", F, "theme"), field("표어 말씀", F, "themeRef"),
+      field("맨 아래 글씨", F.cover, "den")));
+
+    // 예배 순서
     E.append(section("주일 예배 순서", W.order.length + "줄", false,
       listBox(W.order, (r) => h("div", { class: "row" }, field("순서", r, 0), field("내용", r, 1), field("맡은 이", r, 2)), () => ["", "", ""], "순서 추가")));
 
@@ -311,8 +333,7 @@
       listBox(C.past, (w) => h("p", {}, w.label + " · " + ((w.sermon && w.sermon.title) || "")), null, "")));
 
     // 7. 고정 정보
-    E.append(section("고정 정보 (표어·예배 시간·연락처)", "", false,
-      field("올해 표어", F, "theme"), field("표어 말씀", F, "themeRef"),
+    E.append(section("고정 정보 (예배 시간·연락처)", "", false,
       h("label", { class: "f" }, h("span", {}, "예배 시간")),
       listBox(F.worship, (r) => h("div", { class: "row" }, field("예배 이름", r, 0), h("div", { class: "row" }, field("시간", r, 1), field("장소", r, 2))), () => ["", "", ""], "예배 추가"),
       field("주소", F, "address"), field("전화", F, "phone", { type: "tel" }),
