@@ -178,13 +178,37 @@ function track(viewer, out, onIdx){
   }
   viewer.addEventListener("scroll", upd, { passive: true }); upd();
 }
+/* 컴퓨터: 휠 한 번·화살표 한 번 = 한 장 (휠 한 칸은 반 장도 안 돼서 제자리로 되돌아가던 문제) */
+function step(viewer, d){
+  var i = Math.round(viewer.scrollTop / viewer.clientHeight) + d;
+  if (i < 0 || i >= viewer.children.length) return false;
+  viewer.scrollTo({ top: i * viewer.clientHeight, behavior: "smooth" }); return true;
+}
+function wheelPages(viewer){
+  var lock = 0;
+  viewer.addEventListener("wheel", function(e){
+    if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    var d = e.deltaY > 0 ? 1 : -1, c = e.target.closest(".card"), now = Date.now();
+    if (c && (d > 0 ? c.scrollTop + c.clientHeight < c.scrollHeight - 1 : c.scrollTop > 0)) return; // 긴 카드는 글부터 내림
+    if (now < lock){ e.preventDefault(); lock = Math.max(lock, now + 200); return; } // 트랙패드 관성으로 여러 장 넘어가지 않게
+    if (step(viewer, d)){ e.preventDefault(); lock = now + 500; }
+  }, { passive: false });
+}
+document.addEventListener("keydown", function(e){
+  var d = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (!d || e.altKey || e.ctrlKey || e.metaKey) return;
+  var open = sheet.classList.contains("open");
+  if (!open && window.scrollY > 10) return; // 아래 「지난 주보」를 보는 중이면 평소대로
+  if (step(open ? sheetViewer : weekViewer, e.shiftKey && e.key === " " ? -1 : d)) e.preventDefault();
+});
+wheelPages(weekViewer);
 track(weekViewer, counter, function(idx){
   [].forEach.call(pager.children, function(b, k){ b.classList.toggle("on", k === idx - 1); });
 });
 
 /* 지난 주보 */
 var sheet = document.getElementById("sheet"), sheetViewer = document.getElementById("sheetViewer"), sheetCount = document.getElementById("sheetCount");
-track(sheetViewer, sheetCount);
+track(sheetViewer, sheetCount); wheelPages(sheetViewer);
 var listEl = document.getElementById("weekList");
 if (!PAST.length) listEl.innerHTML = '<li style="color:var(--grey);font-size:12.5px">아직 지난 주보가 없습니다.</li>';
 PAST.forEach(function(w){
